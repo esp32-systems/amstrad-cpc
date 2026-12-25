@@ -46,4 +46,10 @@ Two others don't work : Titus the Fox asks for a tape, and No Exit (a cartridge)
 | Knight Lore | 5 |
 | Robocop | 3.5 |
 | Bomb Jack, Chase H.Q., Head over Heels (at the questions they start with) | 6 |
-| Switchblade (6128 Plus) | 3.3 |
+| Switchblade (6128 Plus) | 3.5 |
+| Copter 271 (6128 Plus) | 5 |
+| Navy Seals (6128 Plus) | 5 |
+
+The 6128 Plus, 464 Plus and GX4000 all start there.
+
+One copy of Robocop, "[cr NPS]", starts with an introduction that changes the 6845 in the middle of the picture. It is black here, and wrong in MAME too. The other three copies run.
