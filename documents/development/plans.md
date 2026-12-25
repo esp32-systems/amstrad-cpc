@@ -1,15 +1,30 @@
 # The plan
 
-An Amstrad CPC 6128, for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/common/reference.md`. **Then its variants : the 664 and 464, then the 6128 Plus, 464 Plus and GX4000.**
+An Amstrad CPC 6128, 664, 464, 6128 Plus, 464 Plus and GX4000, for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/common/reference.md`.
 
-Not started. It comes after `bbc-master`.
+## Decided
 
+- It is to be public on GitHub, at `esp32-systems/amstrad-cpc` (the owner, 25th December 2026).
 - **Only the ROMs of the model that is chosen have to be there** (the owner, 25th December 2026). The others can be missing. Choosing a model without its ROMs says which files it needs, and stays as it was.
+- Where each part came from is in `sources.md`.
 
-| Part | From |
+## The phases
+
+- [x] 1. The framework, from `bbc-master`
+- [x] 2. The Z80, with an Amstrad's times
+- [x] 3. Memory, ports, keyboard and picture : BASIC runs
+- [x] 4. Sound
+- [x] 5. Disks
+- [x] 6. The Plus, and cartridges
+- [x] 7. The menu, settings and `control.py`
+- [x] 8. Many programs tried, and what that found put right
+- [x] 9. Documents and tests
+- [ ] 10. On the board : it works, at full speed
+- [ ] 11. Version 1.0, and public
+
+## Put off till later
+
+| Question | What was done meanwhile |
 | --- | --- |
-| The framework | `atari-8-bit`, v1.0, as `bbc-master` has it |
-| `z80` | To be compared : `msx-turbor`, `elan-enterprise`, `spectrum-next`, `commodore-128` and others have one |
-| AY-3-8912 | `oric` |
-| 6845 | `bbc-master`, when it is written |
-| Gate array, 8255, uPD765 disk controller, the Plus's ASIC | New |
+| May the board be used for this ? (Asked) | Everything else |
+| Tapes, turbo and the debugger | They aren't in version 1.0. `../todo.md` has them |
