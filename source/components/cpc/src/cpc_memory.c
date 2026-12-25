@@ -73,11 +73,13 @@ void MEMPoke(uint16_t a,uint8_t d) { if (cpcWrite[a >> 13] != NULL) cpcWrite[a >
 
 #define WRITE_AT        (2)                                                         // Microseconds into an instruction, about, that it writes
 
+static __attribute__((noinline)) void KEEPINRAM(_WriteASIC)(uint16_t a,uint8_t d,int at) { z80.elapsed = at + WRITE_AT;ASICWrite(a,d); }
+
 #define Z80_PAGES(p)    (cpcRead[p])
 #define Z80_TRAPS       (0)
 #define Z80_READ(a)     ({ const uint16_t _a = (a);cpcRead[_a >> 13][_a]; })
 #define Z80_WRITE(a,d)  ({ const uint16_t _a = (a);const uint8_t _d = (d);uint8_t *_p = cpcWrite[_a >> 13]; \
-                           if (__builtin_expect(_p == NULL,0)) { z80.elapsed = NOW + WRITE_AT;ASICWrite(_a,_d); } else _p[_a] = _d; })
+                           if (__builtin_expect(_p == NULL,0)) _WriteASIC(_a,_d,NOW); else _p[_a] = _d; })
 #define Z80_FETCH(a)    Z80_READ(a)
 #define Z80_M1(a)       Z80_READ(a)
 #define Z80_IN(p)       CPCIn(p)

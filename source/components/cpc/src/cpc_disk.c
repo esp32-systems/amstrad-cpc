@@ -102,12 +102,27 @@ void DSKUpdate(void) {
 /**
  * @return     How likely this file is to be what starts the disk. 0 is not at all.
  */
-static int _Score(const char *name,const char *type,bool isHidden) {
+static int _Score(const char *name,const char *type,bool isHidden,int parts) {
     static const char *names[] = { "DISC","DISK","-","MENU","START","LOADER","LOAD","GAME" };
     int score = (strcmp(type,"BAS") == 0) ? 40 : (type[0] == '\0') ? 30 : (strcmp(type,"BIN") == 0) ? 20 : 0;
     if (score == 0) return 0;
     for (int i = 0;i < (int)(sizeof(names) / sizeof(names[0]));i++) if (strcmp(name,names[i]) == 0) score += 60 - i * 4;
+    if (parts < 32) score += 12;                                                    // The small ones load the others.
     return isHidden ? score / 2 : score;
+}
+
+/**
+ * @brief      Is this a machine code file with nowhere to start ? Its header says, in the first sector of its first block of 1K.
+ */
+static bool _IsData(const FDCDISK *d,int track,int first,int block) {
+    static FDCSECTOR sectors[FDC_MOST_SECTORS];
+    const int n = block * 2,count = FDCReadTrack(d,track + n / 9,0,sectors);
+    for (int i = 0;i < count;i++) {
+        const uint8_t *h = sectors[i].data;
+        if (sectors[i].id[2] != first + n % 9 || sectors[i].stored < 128) continue;
+        return (h[18] & 0x0E) == 2 && h[26] == 0 && h[27] == 0;
+    }
+    return false;
 }
 
 static void _Trim(char *to,const uint8_t *from,int count) {
@@ -132,9 +147,10 @@ const char *DSKCommand(void) {
         for (int at = 0;at + ENTRY <= sectors[i].stored;at += ENTRY) {
             const uint8_t *e = sectors[i].data + at;
             char name[NAME + 1],type[TYPE + 1];
-            if (e[0] > 15 || e[12] != 0 || (e[1] & 0x7F) <= ' ') continue;          // Not a file, or not the first part of one
+            if (e[0] != 0 || e[12] != 0 || (e[1] & 0x7F) <= ' ') continue;          // Not a file of user 0's, or not the first part of one
             _Trim(name,e + 1,NAME);_Trim(type,e + 1 + NAME,TYPE);
-            const int score = _Score(name,type,(e[NAME + 2] & 0x80) != 0);
+            int score = _Score(name,type,(e[NAME + 2] & 0x80) != 0,e[15]);
+            if (score > 0 && strcmp(type,"BAS") != 0 && _IsData(d,track,first,e[16])) score = 1;
             if (score <= best) continue;
             best = score;
             snprintf(command,sizeof(command),"RUN\"%s%s%s\n",name,type[0] ? "." : "",type);

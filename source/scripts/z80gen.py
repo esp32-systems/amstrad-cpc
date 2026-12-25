@@ -17,7 +17,7 @@
 #           z80_labels.h    a table of where each of those is
 #           z80_index.h     DD and FD prefixed (IX or IY, as XY) : those that don't use HL,
 #                           H, L or (HL) are not there, and run as unprefixed (default)
-#           z80_cb.h        CB prefixed (and DD CB / FD CB, with the address worked out)
+#           z80_cb.h        CB prefixed. (DD CB and FD CB are in z80_execute.h, worked out as they are run, as they are rare and there are 256)
 #           z80_ed.h        ED prefixed
 #
 #       The opcodes are decoded by their fields, x (bits 7-6), y (5-3), z (2-0), p (y >> 1)
@@ -42,7 +42,6 @@ def microseconds(code,t,prefix):
     if "READ16(SP)" in code or "OUTPORT(BC" in code or "INPORT(BC" in code: time += 1
     if "XY.w + " in code and "WRITE(ea,IMM())" in code: time += 1                  # LD (IX+d),n
     if "= LDI" in code or "= LDD" in code or any(n in code for n in ("INI(","IND(","INIR(","INDR(","OUTI(","OUTD(","OTIR(","OTDR(")): time += 1
-    if prefix == 4: time += 1
     return time
 
 class Generator(object):
@@ -184,17 +183,6 @@ class Generator(object):
         if x == 2: return ("%s &= 0x%02X;" % (r,0xFF ^ (1 << y)),8)
         return ("%s |= 0x%02X;" % (r,1 << y),8)
 
-    def indexcb(self,op):
-        """DD CB d op / FD CB d op : on (XY+d) in ea, copied to r too (unless it is (HL))."""
-        x,y,z = op >> 6,(op >> 3) & 7,op & 7
-        if x == 1: return ("BITMEM(%d,READ(ea));" % y,20)
-        if x == 0: v = "%s(READ(ea))" % ROT[y]
-        if x == 2: v = "READ(ea) & 0x%02X" % (0xFF ^ (1 << y))
-        if x == 3: v = "READ(ea) | 0x%02X" % (1 << y)
-        if z == 6: return ("WRITE(ea,%s);" % v,23)
-        r = self.reg(z,True)
-        return ("%s = %s;WRITE(ea,%s);" % (r,v,r),23)
-
     def ed(self,op):
         x,y,z = op >> 6,(op >> 3) & 7,op & 7
         p,q = y >> 1,y & 1
@@ -241,5 +229,4 @@ with open(os.path.join(out,"z80_labels.h"),"w") as h:
 write(os.path.join(out,"z80_index.h"),"DD/FD prefixed instructions (the prefix included)",
       [ (op,(lambda c: None if c is None else (c[0],c[1] + 4))(index.main(op))) for op in range(256) ],2)
 write(os.path.join(out,"z80_cb.h"),"CB prefixed instructions",[ (op,plain.cb(op)) for op in range(256) ],2)
-write(os.path.join(out,"z80_indexcb.h"),"DD CB / FD CB prefixed instructions",[ (op,plain.indexcb(op)) for op in range(256) ],4)
 write(os.path.join(out,"z80_ed.h"),"ED prefixed instructions",[ (op,plain.ed(op)) for op in range(256) ],2)

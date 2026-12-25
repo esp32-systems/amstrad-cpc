@@ -467,6 +467,7 @@ INLINE void Z__IOFlags(Z80LOCAL *s,uint8_t v,unsigned k) {
 }
 
 INLINE void Z__INBlock(Z80LOCAL *s,int dir) {
+    AT(3);
     uint8_t v = INPORT(BC);
     WZ = BC + dir;
     WRITE(HL,v);
@@ -477,7 +478,7 @@ INLINE void Z__INBlock(Z80LOCAL *s,int dir) {
 INLINE void Z__OUTBlock(Z80LOCAL *s,int dir) {
     uint8_t v = READ(HL);
     B--;
-    OUTPORT(BC,v);
+    AT(4);OUTPORT(BC,v);
     HL += dir;
     WZ = BC + dir;
     _IOFlags(v,v + L);
@@ -624,9 +625,31 @@ int Z80_NAME(int cyclesWanted) {
                     if (opcode == 0xCB) {                                           // DD CB d op
                         ea = (uint16_t)(XY.w + (int8_t)IMM());WZ = ea;
                         opcode = IMM();
-                        switch (opcode) {
-                            #include "../src/z80_indexcb.h"
+                        const uint8_t bit = 1 << ((opcode >> 3) & 7);
+                        uint8_t v = READ(ea);
+                        if ((opcode & 0xC0) == 0x40) { BITMEM((opcode >> 3) & 7,v);cycles += 6;break; }
+                        switch (opcode >> 3) {
+                            case 0:     v = RLC8(v);break;
+                            case 1:     v = RRC8(v);break;
+                            case 2:     v = RL8(v);break;
+                            case 3:     v = RR8(v);break;
+                            case 4:     v = SLA8(v);break;
+                            case 5:     v = SRA8(v);break;
+                            case 6:     v = SLL8(v);break;
+                            case 7:     v = SRL8(v);break;
+                            default:    v = (opcode & 0x40) ? v | bit : v & ~bit;break;
                         }
+                        WRITE(ea,v);
+                        switch (opcode & 7) {                                       // They copy it to a register, too.
+                            case 0:     B = v;break;
+                            case 1:     C = v;break;
+                            case 2:     D = v;break;
+                            case 3:     E = v;break;
+                            case 4:     H = v;break;
+                            case 5:     L = v;break;
+                            case 7:     A = v;break;
+                        }
+                        cycles += 7;
                         break;
                     }
                     switch (opcode) {

@@ -116,7 +116,15 @@ void KEEPINRAM(VIDLine)(const CPCLINE *l) {
     if (l->line == PIC_LINES - 1 || added - GET(taken) >= WAKE_AT) _Wake();
 }
 
-bool KEEPINRAM(VIDReady)(void) { return GET(taken) == GET(added); }
+/**
+ * @return     true if all of it is drawn. If not, make sure that it is being : a short frame, with no last line, leaves a few
+ *             lines that nothing else would wake the task for.
+ */
+bool KEEPINRAM(VIDReady)(void) {
+    if (GET(taken) == GET(added)) return true;
+    _Wake();
+    return false;
+}
 
 /**
  * @brief      Wait until everything queued is drawn, as the frame buffer is wanted.
