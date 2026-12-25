@@ -17,7 +17,7 @@
 #
 import glob,os,shutil,subprocess,sys,tempfile
 
-REPOSITORY = "esp32-systems/cpc-master"
+REPOSITORY = "esp32-systems/amstrad-cpc"
 NAME = "cpc-board"
 
 def Esptool():
