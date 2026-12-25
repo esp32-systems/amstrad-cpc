@@ -4,7 +4,7 @@ An Amstrad CPC 6128, 664, 464, 6128 Plus, 464 Plus and GX4000, for the Olimex ES
 
 ## Decided
 
-- It is to be public on GitHub, at `esp32-systems/amstrad-cpc` (the owner, 25th December 2026).
+- It is public on GitHub, at `esp32-systems/amstrad-cpc` (the owner, 25th December 2026).
 - **Only the ROMs of the model that is chosen have to be there** (the owner, 25th December 2026). The others can be missing. Choosing a model without its ROMs says which files it needs, and stays as it was.
 - Where each part came from is in `sources.md`.
 
