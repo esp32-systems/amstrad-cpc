@@ -17,11 +17,6 @@ bool MENKey(uint8_t code);                                                      
 bool MENUpdate(void);                                                               // Call it all the time : true if it is open
 void SETLoad(void);                                                                 // Before the command line's options
 bool SETSave(void);
-void SETReadDisplay(void);                                                          // The board's display, 50Hz or 60Hz
-int SETGetDisplay(void);
-bool SETIsTrying(void);
-void SETKeepDisplay(void);
-bool SETTryDisplay(void);
 int SETGetVolume(void);
 void SETSetVolume(int percent);
                                                          // Call it each frame : it saves what *CONFIGURE has changed

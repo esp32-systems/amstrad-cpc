@@ -107,7 +107,7 @@ static void _SetModel(const char *name) {
 int MAINPROGRAM(void) {
     uint32_t wanted = 0;
     const char *picture = NULL,*dump = NULL,*text = NULL;
-    STGInitialise();SETReadDisplay();                                               // (It says what the display is.)
+    STGInitialise();
     DSPInitialise();
     HIDInitialise();
     SNDInitialise();

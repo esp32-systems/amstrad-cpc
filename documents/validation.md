@@ -30,3 +30,20 @@ Of 98 more disks, taken at random, 94 start by themselves. The four that don't :
 | Titanic Blinky | Its disk can't be read. It isn't numbered as an Amstrad's |
 
 Two others don't work : Titus the Fox asks for a tape, and No Exit (a cartridge) shows nothing. No Exit shows nothing in MAME either.
+
+## On the board
+
+25th December 2026. All at full speed, 50 frames a second. "Flat out" is how many times real speed it can do.
+
+| Program | Flat out |
+| --- | --- |
+| BASIC, on the 6128, 664 and 464 | 6 |
+| Elite | 3.8 |
+| Gryzor | 2.3 |
+| Ikari Warriors | 4.5 |
+| Prince of Persia | 2.5 |
+| Rick Dangerous | 3.8 |
+| Knight Lore | 5 |
+| Robocop | 3.5 |
+| Bomb Jack, Chase H.Q., Head over Heels (at the questions they start with) | 6 |
+| Switchblade (6128 Plus) | 3.3 |

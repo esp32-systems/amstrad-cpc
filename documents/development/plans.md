@@ -19,12 +19,11 @@ An Amstrad CPC 6128, 664, 464, 6128 Plus, 464 Plus and GX4000, for the Olimex ES
 - [x] 7. The menu, settings and `control.py`
 - [x] 8. Many programs tried, and what that found put right
 - [x] 9. Documents and tests
-- [ ] 10. On the board : it works, at full speed
+- [x] 10. On the board : it works, at full speed
 - [ ] 11. Version 1.0, and public
 
 ## Put off till later
 
 | Question | What was done meanwhile |
 | --- | --- |
-| May the board be used for this ? (Asked) | Everything else |
 | Tapes, turbo and the debugger | They aren't in version 1.0. `../todo.md` has them |

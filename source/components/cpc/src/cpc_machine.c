@@ -221,7 +221,12 @@ const char *CPCMissingROMs(int model) {
     names[0] = '\0';
     if (models[model].isPlus && CRTBank(0) != NULL) return names;                    // Any cartridge will do.
     for (int i = 0;i < 2;i++) {
-        if (needs[i] < 0 || roms[needs[i]].data != NULL) continue;
+        if (needs[i] < 0) continue;
+        const bool wasMissing = roms[needs[i]].data == NULL;
+        if (ROMTryAgain("cpc",&roms[needs[i]])) {
+            if (wasMissing && needs[i] == ROM_PLUS) CRTSetUsual(roms[ROM_PLUS].data,roms[ROM_PLUS].size);
+            continue;
+        }
         const int n = strlen(names);
         snprintf(names + n,sizeof(names) - n,"%s%s",n ? ", " : "",roms[needs[i]].name);
     }

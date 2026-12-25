@@ -81,6 +81,11 @@ static const char *_LoadOne(const char *machine,ROMFILE *rom) {
     return problem;
 }
 
+/**
+ * @brief      Look for one that wasn't there at the start. It may have been copied since.
+ */
+bool ROMTryAgain(const char *machine,ROMFILE *rom) { return rom->data != NULL || _LoadOne(machine,rom) == NULL; }
+
 static void _Print(int row,const char *text,uint32_t ink) {
     for (int x = LEFT;*text != '\0' && x + CELL_WIDTH <= DSP_WIDTH;text++,x += CELL_WIDTH) {
         const int c = (*text < 0x20 || *text > 0x7E) ? '?' : *text;
