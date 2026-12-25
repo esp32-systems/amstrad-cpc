@@ -26,4 +26,4 @@ An Amstrad CPC 6128, 664, 464, 6128 Plus, 464 Plus and GX4000, for the Olimex ES
 
 | Question | What was done meanwhile |
 | --- | --- |
-| Tapes, turbo and the debugger | They aren't in version 1.0. `../todo.md` has them |
+| Tapes and the debugger | They aren't in version 1.0. `../todo.md` has them. Turbo and more demos aren't wanted (the owner, 25th December 2026) |
