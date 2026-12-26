@@ -9,6 +9,7 @@
 // *******************************************************************************************
 // *******************************************************************************************
 
+#include "storage_module.h"
 #include "common_module.h"
 #include "cpc_machine.h"
 #ifdef CPU_DEBUGGER
@@ -67,6 +68,7 @@ bool CPCUpdate(void) {
     #endif
     if (draw) { lastDrawn = now;statistics.drawn++; }
     CPCRunFrame(draw);
+    if (TAPIsTurning() || FDCIsBusy(&cpc.fdc)) STGLoading();                        // Flash the LED
     statistics.frames++;
     if (framesLeft != 0) framesLeft--;
     statistics.busy += COMClockMicroseconds() - now;
