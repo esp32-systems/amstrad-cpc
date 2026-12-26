@@ -2,6 +2,7 @@
 
 ## 26th December 2026
 
+- **Version 1.2.** Version 1.1 could leave a line of the picture as it was, when two of its pixels changed in certain ways. What it compares lines by is better now.
 - **Version 1.1.**
 - Tapes : `.cdt` and `.tzx`, loading and saving.
 - Empty disks and tapes can be made from the menu.

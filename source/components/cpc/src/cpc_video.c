@@ -46,6 +46,8 @@ static void *_Allocate(int size,bool internal) {
     #endif
 }
 
+#define TURN(x,n)       (((x) << (n)) | ((x) >> (32 - (n))))                        // A multiply only changes the bits above it
+
 /**
  * @brief      Is it not what is there already ? Comparing it with a copy would take twice as long, as they are both off the chip.
  *             A change of a colour that it doesn't use is nothing : BASIC has two that always flash.
@@ -55,7 +57,7 @@ static bool KEEPINRAM(_IsNew)(const CPCLINE *l) {
     uint32_t a = 0,b = 1;
     const uint32_t *p = (const uint32_t *)l->pixels;
     _Static_assert(offsetof(CPCLINE,pixels) % 4 == 0 && PIC_PIXELS % 4 == 0,"They are words");
-    for (int i = 0;i < PIC_PIXELS / 4;i++) { a = (a ^ p[i]) * 0x9E3779B1u;b = (b ^ p[i]) * 0x85EBCA6Bu; }
+    for (int i = 0;i < PIC_PIXELS / 4;i++) { a = TURN(a ^ p[i],13) * 0x9E3779B1u;b = TURN(b ^ p[i],17) * 0x85EBCA6Bu; }
     const bool isMoved = was->a != a || was->b != b;
     if (isMoved) {
         was->a = a;was->b = b;
@@ -64,7 +66,7 @@ static bool KEEPINRAM(_IsNew)(const CPCLINE *l) {
     }
     uint32_t c = 0;
     for (int i = 0;i < PIC_COLOURS / 32;i++)
-        for (uint32_t u = was->used[i];u != 0;u &= u - 1) c = (c ^ l->colours[i * 32 + __builtin_ctz(u)]) * 0x9E3779B1u;
+        for (uint32_t u = was->used[i];u != 0;u &= u - 1) c = TURN(c ^ l->colours[i * 32 + __builtin_ctz(u)],13) * 0x9E3779B1u;
     const bool isNew = isMoved || was->colours != c;
     was->colours = c;
     return isNew;
