@@ -2,7 +2,7 @@
 
 For whoever picks this up. Read it first, then `plans.md`.
 
-**On the PC, a 6128, 664, 464, 6128 Plus, 464 Plus and GX4000 all start, and most games run.** It runs on the board too, at full speed, with half of core 0 to spare. **Version 1.0 is released.** `../todo.md` has what is left.
+**On the PC, a 6128, 664, 464, 6128 Plus, 464 Plus and GX4000 all start, and most games run.** It runs on the board too, at full speed, with more than half of core 0 to spare. **Version 1.0 is released**, and 1.1 has tapes and the debugger. `../todo.md` has what is left.
 
 - `../validation.md` has what was tried. Most games were only started, and nobody has listened to the sound.
 - The Z80 only just fits in the board's internal RAM : `../components/z80.md`.

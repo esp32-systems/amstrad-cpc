@@ -1,5 +1,13 @@
 # Changes, newest first
 
+## 26th December 2026
+
+- **Version 1.1.**
+- Tapes : `.cdt` and `.tzx`, loading and saving.
+- Empty disks and tapes can be made from the menu.
+- The debugger, on Scroll Lock.
+- **Every frame is drawn on the board.** It was 45 of 50 : BASIC's flashing colours had all the lines drawn again, though none of them used those. Core 1's drawing takes 14% of it at BASIC's prompt, not 48%, and the machine 44% of core 0, not 53%.
+
 ## 25th December 2026
 
 - **Version 1.0.**

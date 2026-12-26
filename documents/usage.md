@@ -15,12 +15,14 @@ It needs a C compiler, CMake and SDL3. `build/cpc --help` lists the options.
 | | |
 | --- | --- |
 | `-model <name>` | `6128` (as it is without this), `664`, `464`, `6128+`, `464+`, `gx4000` |
-| `-load <file>` | A disk or cartridge from the PC, and start it. A cartridge is started on a 6128 Plus, unless `-model` comes first |
+| `-load <file>` | A disk, tape or cartridge from the PC, and start it. A cartridge is started on a 6128 Plus, unless `-model` comes first |
 | `-a` `-b` `<path>` | A disk on the storage, in drive A or B |
+| `-tape <path>` | A tape on the storage |
 | `-cart <path>` | A cartridge on the storage |
 | `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
 | `-type <text>` | Type it when it has started. `\n` is RETURN |
 | `-frames <n>` `-screenshot <file>` `-dump <file>` `-samples <file>` | Run for so long, then save the picture, the memory, or the sound |
+| `-debug` | Start in the debugger |
 | `-storage <dir>` `-headless` `-control [port]` | Where the "SD card" is, no window, and `control.py` |
 
 ## Keys
@@ -35,6 +37,7 @@ Letters, digits and most signs are as they are on the PC's keys. The others :
 | Home | CLR |
 | Backspace, Delete | DEL |
 | Print Screen | The menu |
+| Scroll Lock | The debugger |
 | Ctrl-Escape | Restart, as if it was turned off and on |
 
 Gamepads are the joysticks. A and X are the fire button that most games use. B and Y are the other.
@@ -47,6 +50,18 @@ The 6128 Plus starts with a menu. f1 is BASIC, and f2 a game. The usual cartridg
 
 What is written to a disk is saved a second after the drive stops.
 
+"(make an empty one here)", in the list of disks, makes `new.dsk` in that directory and puts it in the drive. It is formatted, with 178K free.
+
+## Tapes
+
+Choose a `.cdt` or `.tzx` file for "Tape", then "Restart, and start the tape". It types `|TAPE` if there is a disk drive, then `RUN"`. The CPC starts and stops the tape itself. While it turns, everything runs as fast as it can, unless "Tapes load" is "Normal".
+
+To save, type `|TAPE` and then `SAVE"name`. It goes at the end of the tape, and the file is saved a second later. "Rewind the tape" goes back to the start of it, to load what was saved. The list has "(make an empty one here)" too.
+
+## The debugger
+
+Scroll Lock stops the machine and shows the registers and memory. F7 is a step, F8 a step over a call, F9 a breakpoint at the top line, F2 goes back to where it is, and F5 runs. Digits and A to F type an address, with Shift for the memory's. F3 shows the RAM in pages of 16K, and F4 and F6 change the page. Tab shows the screen while it is held.
+
 ## The menu
 
-It chooses the model, the disks, the cartridge, the speed and the volume. The model changes at the next restart. What you choose is kept in `cpc.cfg`, which on the board is in `/cpc` on the SD card.
+It chooses the model, the disks, the tape, the cartridge, the speed and the volume. The model changes at the next restart. What you choose is kept in `cpc.cfg`, which on the board is in `/cpc` on the SD card.

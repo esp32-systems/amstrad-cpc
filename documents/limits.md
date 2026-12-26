@@ -2,10 +2,11 @@
 
 ## What it hasn't got
 
-- Tapes. A 464 has a disk drive here, as if it had Amstrad's DDI-1. The 464 Plus and GX4000 only have cartridges.
+- A 464 has a disk drive here, as if it had Amstrad's DDI-1. The 464 Plus has only cartridges and tapes.
+- Tapes with jumps, or with compressed samples. The sound of the tape isn't heard.
 - Printers, light pens and light guns, and the Plus's analogue joysticks.
 - More memory than 128K, and other ROMs.
-- Empty disks : it can't make a new one. It can format one that is already in a file, if the new tracks aren't bigger.
+- Formatting a disk with bigger tracks than its file has.
 - The controller's three scan commands, which nothing is known to use.
 
 ## What differs

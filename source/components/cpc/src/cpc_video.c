@@ -17,6 +17,7 @@
 //
 
 #include <string.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include "common_module.h"
 #include "display_module.h"
@@ -31,7 +32,11 @@
 #define LEFT            ((DSP_WIDTH - WIDTH) / 2 * DSP_BYTES_PER_PIXEL)
 
 static volatile bool redraw = true;                                                 // The next frame, all of it
-static CPCLINE *seen;                                                             // The last frame's
+static struct {                                                                     // Each line that is there :
+    uint32_t a,b;                                                                   // a checksum of its pixels,
+    uint32_t used[PIC_COLOURS / 32];                                                // which colours they use,
+    uint32_t colours;                                                               // and a checksum of those
+} seen[PIC_LINES];
 
 static void *_Allocate(int size,bool internal) {
     #ifdef RUNTIME
@@ -42,14 +47,37 @@ static void *_Allocate(int size,bool internal) {
 }
 
 /**
+ * @brief      Is it not what is there already ? Comparing it with a copy would take twice as long, as they are both off the chip.
+ *             A change of a colour that it doesn't use is nothing : BASIC has two that always flash.
+ */
+static bool KEEPINRAM(_IsNew)(const CPCLINE *l) {
+    typeof(seen[0]) *was = &seen[l->line];
+    uint32_t a = 0,b = 1;
+    const uint32_t *p = (const uint32_t *)l->pixels;
+    _Static_assert(offsetof(CPCLINE,pixels) % 4 == 0 && PIC_PIXELS % 4 == 0,"They are words");
+    for (int i = 0;i < PIC_PIXELS / 4;i++) { a = (a ^ p[i]) * 0x9E3779B1u;b = (b ^ p[i]) * 0x85EBCA6Bu; }
+    const bool isMoved = was->a != a || was->b != b;
+    if (isMoved) {
+        was->a = a;was->b = b;
+        memset(was->used,0,sizeof(was->used));
+        for (int i = 0;i < PIC_PIXELS;i++) was->used[l->pixels[i] >> 5] |= 1u << (l->pixels[i] & 31);
+    }
+    uint32_t c = 0;
+    for (int i = 0;i < PIC_COLOURS / 32;i++)
+        for (uint32_t u = was->used[i];u != 0;u &= u - 1) c = (c ^ l->colours[i * 32 + __builtin_ctz(u)]) * 0x9E3779B1u;
+    const bool isNew = isMoved || was->colours != c;
+    was->colours = c;
+    return isNew;
+}
+
+/**
  * @brief      Draw a line, if it isn't what is there already. Four pixels of the display are three words.
  */
 static void KEEPINRAM(_Do)(const CPCLINE *l) {
     static bool all = false;
     if (l->line == 0) { all = redraw;redraw = false; }
-    CPCLINE *was = &seen[l->line];
-    if (!all && was->count == l->count && memcmp(was,l,sizeof(*l)) == 0) return;
-    *was = *l;
+    const bool isNew = _IsNew(l);
+    if (!all && !isNew) return;
     uint8_t *buffer = DSPRowBuffer();
     uint32_t *to = (uint32_t *)(buffer + LEFT);
     const uint8_t *p = l->pixels;
@@ -82,10 +110,12 @@ static bool _QueueInitialise(void) { return true; }
 void VIDLine(const CPCLINE *l) { _Do(l); }
 bool VIDReady(void) { return true; }
 void VIDFlush(void) { }
+void VIDFrame(void) { }
 
 #else
 
 #define JOBS            (256)                                                       // More than a frame, and a power of 2
+#define MOST_LEFT       (64)                                                        // Of the last frame, for another to be drawn
 #define WAKE_AT         (8)                                                         // Waking the task costs more than queueing.
 #define VIDEO_CORE      (1)
 #define VIDEO_PRIORITY  (3)                                                         // Below the sound's and USB's
@@ -117,14 +147,14 @@ void KEEPINRAM(VIDLine)(const CPCLINE *l) {
 }
 
 /**
- * @return     true if all of it is drawn. If not, make sure that it is being : a short frame, with no last line, leaves a few
- *             lines that nothing else would wake the task for.
+ * @brief      The end of a frame : draw what is left. A short one has no last line to wake the task.
  */
-bool KEEPINRAM(VIDReady)(void) {
-    if (GET(taken) == GET(added)) return true;
-    _Wake();
-    return false;
-}
+void KEEPINRAM(VIDFrame)(void) { if (GET(taken) != added) _Wake(); }
+
+/**
+ * @return     true if another frame can be drawn, as nearly all of the last one is.
+ */
+bool KEEPINRAM(VIDReady)(void) { return added - GET(taken) < MOST_LEFT; }
 
 /**
  * @brief      Wait until everything queued is drawn, as the frame buffer is wanted.
@@ -132,7 +162,7 @@ bool KEEPINRAM(VIDReady)(void) {
 void VIDFlush(void) {
     if (xTaskGetCurrentTaskHandle() == task) return;                                // (It is the drawing that wants it.)
     _Wake();
-    while (!VIDReady()) vTaskDelay(1);
+    while (GET(taken) != added) vTaskDelay(1);
 }
 
 static bool _QueueInitialise(void) {
@@ -145,10 +175,6 @@ static bool _QueueInitialise(void) {
 
 #endif
 
-bool VIDInitialise(void) {
-    seen = _Allocate(PIC_LINES * sizeof(CPCLINE),false);
-    return seen != NULL && _QueueInitialise();
-}
-
+bool VIDInitialise(void) { return _QueueInitialise(); }
 
 void VIDRedraw(void) { redraw = true; }

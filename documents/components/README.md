@@ -7,4 +7,5 @@
 | `picture.md` | The 6845 and the gate array |
 | `asic.md` | What the Plus has |
 | `disk.md` | Disks |
+| `tape.md` | Tapes |
 | `others.md` | The rest, most of which every emulator here has |

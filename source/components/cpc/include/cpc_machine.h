@@ -77,6 +77,7 @@ CPCSTATISTICS *CPCGetStatistics(void);
 bool VIDInitialise(void);
 bool VIDReady(void);
 void VIDFlush(void);
+void VIDFrame(void);                                                                // One has ended
 void VIDRedraw(void);
 void VIDLine(const CPCLINE *l);
 //      cpc_sound.c

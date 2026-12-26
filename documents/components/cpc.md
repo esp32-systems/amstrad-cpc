@@ -8,10 +8,11 @@
 | `cpc_asic.c` | `asic.md` |
 | `cpc_cartridge.c` | The Plus's cartridges |
 | `cpc_run.c` | Frames at the right speed, and pausing |
-| `cpc_video.c` | Putting the lines on the display. On the board this is on core 1 |
+| `cpc_video.c` | Putting the lines on the display. On the board this is on core 1. A line is only drawn if its pixels, or a colour that they use, have changed |
 | `cpc_sound.c` | The sound chip's writes, kept with their times and played on core 1 |
 | `cpc_keyboard.c` | Keys, joysticks, and typing by itself |
-| `cpc_disk.c` | The files that are disks, and what to type to start one |
+| `cpc_disk.c` | The files that are disks, making an empty one, and what to type to start one |
+| `cpc_tape.c` | `tape.md` |
 
 **Time is in microseconds.** Every instruction is a whole number of them. The CPU runs to the end of each horizontal sync, as an interrupt can only start then.
 

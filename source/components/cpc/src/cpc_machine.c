@@ -206,7 +206,7 @@ void KEEPINRAM(CPCRunFrame)(bool draw) {
         PICRunTo(now);
         CPCGetStatistics()->cycles += done;
     }
-    AUDAdvance(now);
+    AUDAdvance(now);VIDFrame();
 }
 
 // *******************************************************************************************
