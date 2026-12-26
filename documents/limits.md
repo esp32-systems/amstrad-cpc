@@ -3,6 +3,7 @@
 ## What it hasn't got
 
 - A 464 has a disk drive here, as if it had Amstrad's DDI-1. The 464 Plus has only cartridges and tapes.
+- A few tapes with loaders of their own don't load. Of 210 that were tried, nearly all do.
 - Tapes with jumps, or with compressed samples. The sound of the tape isn't heard.
 - Printers, light pens and light guns, and the Plus's analogue joysticks.
 - More memory than 128K, and other ROMs.

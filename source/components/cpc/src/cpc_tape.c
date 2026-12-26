@@ -36,6 +36,8 @@
 #define LEAST_LEADER    (256)                                                       // Half waves
 #define LONGEST         (65535)                                                     // Half of a wave, in cycles
 #define GAP_MS          (2000)                                                      // After what is recorded
+#define BLANK           (3 * 1000 * MILLISECOND)                                  // At the start. The firmware listens 2 seconds after it starts the motor
+#define RELAY           (CPC_CLOCK / 100)                                           // The motor doesn't notice being off for less
 #define SAVE_AFTER      (CPC_CLOCK)
 
 typedef enum { AT_BLOCK,AT_LEADER,AT_LENGTHS,AT_DATA,AT_SAMPLES,AT_RUNS,AT_SYMBOLS,AT_PAUSE } STAGE;
@@ -47,7 +49,7 @@ static bool isChanged = false,isProtected = false,isFast = true;
 static int64_t changedAt = 0;
 
 static bool isMotorOn = false,level = false;
-static int64_t startedAt = 0;                                                       // The CPC's clock when the motor started
+static int64_t startedAt = 0,stoppedAt = 0;                                         // The CPC's clock when the motor started, and stopped
 static int64_t moved = 0,edge = 0;                                                  // Where the tape is, and when the level next changes
 
 static struct {
@@ -78,7 +80,7 @@ static inline int _Word(int p) { return (p + 2 <= size) ? tape[p] | (tape[p + 1]
 static inline int _Three(int p) { return (p + 3 <= size) ? tape[p] | (tape[p + 1] << 8) | (tape[p + 2] << 16) : 0; }
 static inline int _Long(int p) { return (p + 4 <= size) ? (_Three(p) | (tape[p + 3] << 24)) & 0x7FFFFFFF : 0; }
 
-static void _Rewind(void) { memset(&t,0,sizeof(t));t.block = t.next = HEADER;moved = edge = 0;level = false; }
+static void _Rewind(void) { memset(&t,0,sizeof(t));t.block = t.next = HEADER;moved = 0;edge = BLANK;level = false; }
 
 // *******************************************************************************************
 //
@@ -392,8 +394,15 @@ void KEEPINRAM(TAPWrite)(bool motor,bool sent,int64_t now) {
     static bool last = false;
     if (motor != isMotorOn) {
         _Run(now);
-        if (isMotorOn) { _EndRecording();moved += (now - startedAt) * UNITS;if (edge < moved) edge = moved; }
-        isMotorOn = motor;startedAt = now;
+        //
+        //      The firmware turns it off for some microseconds, 50 times a second, as it reads the keyboard.
+        //
+        if (isMotorOn) { _EndRecording();stoppedAt = now; }
+        else if (now - stoppedAt >= RELAY || startedAt == 0) {
+            moved += (stoppedAt - startedAt) * UNITS;startedAt = now;
+            if (edge < moved) edge = moved;
+        }
+        isMotorOn = motor;
     }
     if (sent != last) { last = sent;if (isMotorOn) _Sent(now); }
 }
