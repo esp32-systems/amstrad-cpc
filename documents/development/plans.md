@@ -22,7 +22,7 @@ An Amstrad CPC 6128, 664, 464, 6128 Plus, 464 Plus and GX4000, for the Olimex ES
 - [x] 10. On the board : it works, at full speed
 - [x] 11. Version 1.0. Its own files were tried on Linux, Windows (Wine) and the board
 - [x] 12. Tapes, the debugger, and empty disks and tapes from the menu
-- [ ] 13. Version 1.1
+- [x] 13. Version 1.1
 
 ## Put off till later
 

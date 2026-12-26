@@ -1,5 +1,7 @@
 # Where it has got to
 
+**Version 1.1 is released**, and its own files were tried on Linux, Windows (Wine) and the board, where it keeps to full speed (26th December 2026).
+
 For whoever picks this up. Read it first, then `plans.md`.
 
 **On the PC, a 6128, 664, 464, 6128 Plus, 464 Plus and GX4000 all start, and most games run.** It runs on the board too, at full speed, with more than half of core 0 to spare. **Version 1.0 is released**, and 1.1 has tapes and the debugger. `../todo.md` has what is left.
