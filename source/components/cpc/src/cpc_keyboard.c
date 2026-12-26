@@ -84,8 +84,9 @@ static int _Typed(void) {
     if (c == '\0') { typeAt = -1;return -1; }
     int code = -1;
     if (typeFrame < DOWN_FRAMES) {
-        const char *p = strchr(typeChars,(c >= 'A' && c <= 'Z') ? c + 32 : c);
-        if (p != NULL) code = typeCodes[p - typeChars];
+        const bool isCapital = c >= 'A' && c <= 'Z';
+        const char *p = strchr(typeChars,isCapital ? c + 32 : c);
+        if (p != NULL) code = typeCodes[p - typeChars] | (isCapital ? SHIFT : 0);
     }
     if (++typeFrame >= ((c == '\n') ? LINE_FRAMES : KEY_FRAMES)) { typeFrame = 0;typeAt++; }
     return code;

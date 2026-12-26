@@ -2,6 +2,7 @@
 
 ## 26th December 2026 : since version 1.2
 
+- **Capitals are typed as capitals.** Gremlin's tapes need `RUN"` to be, as they read it from the screen : Skate Crazy, Footballer of the Year 2, Gauntlet II and Basil the Great Mouse Detective load now.
 - **More tapes load.** The recorder's motor doesn't notice being turned off for a few microseconds, which the CPC does 50 times a second, and a tape has 3 seconds of nothing at its start. ATV Simulator, Mundial de Futbol, Angel Nieto and Bubble Bobble needed one of those.
 - **The board's green LED flashes while something loads.**
 - **In a list of files, a letter goes to the first name that starts with it**, and again to the next.

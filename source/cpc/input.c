@@ -53,10 +53,12 @@ void INPStartDisk(void) { INPRestart();INPTypeWhenReady(DSKCommand()); }
 
 //
 //      The disk's ROM, if there is one, has to be told to use the tape. The space is for "Press PLAY then any key".
+//      RUN" is in capitals, as CTRL and the small ENTER type it : Gremlin's loader reads its letters from the screen, for
+//      the key to the rest of itself.
 //
 void INPStartTape(void) {
     INPRestart();TAPRewind();
-    INPTypeWhenReady(CPCHasDisk() ? "|TAPE\nRUN\"\n " : "RUN\"\n ");
+    INPTypeWhenReady(CPCHasDisk() ? "|tape\nRUN\"\n " : "RUN\"\n ");
 }
 
 void INPFrame(void) {
