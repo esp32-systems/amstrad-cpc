@@ -1,7 +1,8 @@
 Options :
   -model <name>    6128, 664, 464, 6128+, 464+ or gx4000
-  -load <file>     a disk (.dsk) or cartridge (.cpr) from the PC, and start it
+  -load <file>     a disk (.dsk), tape (.cdt) or cartridge (.cpr) from the PC, and start it
   -a -b <path>     a disk on the storage, in drive A or B
+  -tape <path>     a tape on the storage
   -cart <path>     a Plus's cartridge on the storage
   -speed <n>       run at n times the speed, 1-16 ; 0 is flat out
   -frames <n>      run for n frames, then close
@@ -10,4 +11,6 @@ Options :
   -samples <f>     save the sound : 16 bit samples, one channel
   -type <text>     type this once it is ready : \n is RETURN
 
-Print Screen is the menu. Ctrl-Escape restarts it.
+  -debug           start stopped, in the debugger
+
+Print Screen is the menu. Scroll Lock is the debugger. Ctrl-Escape restarts it.

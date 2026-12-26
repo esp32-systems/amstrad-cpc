@@ -16,6 +16,9 @@
 #include "common_module.h"
 #include "cpc_machine.h"
 #include "cpc_asic.h"
+#ifdef CPU_DEBUGGER
+#include "z80_debugger.h"
+#endif
 #ifndef RUNTIME
 #include "esp_heap_caps.h"
 #endif
@@ -88,5 +91,13 @@ static __attribute__((noinline)) void KEEPINRAM(_WriteASIC)(uint16_t a,uint8_t d
 #define Z80_RETI()      { }
 #define Z80_IM()        { }
 #define Z80_ACKNOWLEDGE()   CPCAcknowledge()
+#ifdef CPU_DEBUGGER
+#define Z80_NAME        KEEPINRAM(Z80ExecuteInstructions)
+#else
 #define Z80_NAME        KEEPINRAM(Z80Execute)
+#endif
 #include "z80_execute.h"
+
+#ifdef CPU_DEBUGGER
+int KEEPINRAM(Z80Execute)(int cycles) { return DBGExecute(cycles); }
+#endif

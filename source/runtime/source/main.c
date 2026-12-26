@@ -11,7 +11,7 @@
 
 #include "runtime.h"
 #ifdef CPU_DEBUGGER
-#include "cpu_debugger.h"
+#include "z80_debugger.h"
 #endif
 #include <string.h>
 #include "apphelp.h"                                                                // APP_NAME and APP_HELP (CMake makes it)

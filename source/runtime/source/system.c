@@ -11,7 +11,7 @@
 
 #include <runtime.h>
 #ifdef CPU_DEBUGGER
-#include "cpu_debugger.h"
+#include "z80_debugger.h"
 #endif
 
 static SDL_Window *mainWindow = NULL;

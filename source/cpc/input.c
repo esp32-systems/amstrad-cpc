@@ -50,6 +50,15 @@ void INPTypeWhenReady(const char *text) {
 void INPRestart(void) { free(toType);toType = NULL;CPCReset(); }
 void INPStartDisk(void) { INPRestart();INPTypeWhenReady(DSKCommand()); }
 
+
+//
+//      The disk's ROM, if there is one, has to be told to use the tape. The space is for "Press PLAY then any key".
+//
+void INPStartTape(void) {
+    INPRestart();TAPRewind();
+    INPTypeWhenReady(CPCHasDisk() ? "|TAPE\nRUN\"\n " : "RUN\"\n ");
+}
+
 void INPFrame(void) {
     if (toType == NULL || ++waitFrames < READY_FRAMES) return;
     KEYType(toType);

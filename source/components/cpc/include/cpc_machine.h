@@ -44,6 +44,8 @@ int CPCGetModel(void);
 const char *CPCModelName(int model);
 const char *CPCMissingROMs(int model);                                              // The files that it can't start without, or ""
 bool CPCIsPlus(void);
+bool CPCHasTape(void);
+bool CPCHasDisk(void);
 void CPCReset(void);                                                                // Turn it off, and on
 void CPCRunFrame(bool draw);
 int64_t CPCClock(void);
@@ -94,7 +96,22 @@ void KEYHoldStick(int n,int bits);                                              
 //      cpc_disk.c
 bool DSKInsert(int drive,const char *name);                                         // .dsk on the storage, or "" for none
 bool DSKInsertData(int drive,const char *name,const uint8_t *data,int size);        // Or one that has been read. It is saved there, if it is written to
+bool DSKCreate(const char *name);                                                   // Make an empty one's file
 const char *DSKWhere(int drive);
 void DSKReset(void);
 void DSKUpdate(void);                                                               // Save what was written, when it is quiet. Call it each frame
 const char *DSKCommand(void);                                                       // What to type to start what is in drive A
+//      cpc_tape.c
+bool TAPInsert(const char *name);                                                   // .cdt or .tzx on the storage, or "" for none
+bool TAPInsertData(const char *name,const uint8_t *data,int size);                  // Or one that has been read
+bool TAPCreate(const char *name);                                                   // Make an empty one's file
+const char *TAPWhere(void);
+int TAPPercent(void);                                                               // How far through it is
+void TAPRewind(void);
+bool TAPIsTurning(void);                                                            // The motor is on, and it is not at its end
+bool TAPIsFast(void);                                                               // The CPC is run flat out while it turns
+void TAPSetFast(bool on);
+bool TAPRead(int64_t now);                                                          // What the CPC hears
+void TAPWrite(bool motor,bool sent,int64_t now);
+void TAPReset(void);
+void TAPUpdate(void);                                                               // Save what was recorded. Call it each frame

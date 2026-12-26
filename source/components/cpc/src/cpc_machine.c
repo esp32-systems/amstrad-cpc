@@ -19,9 +19,12 @@
 #include "common_module.h"
 #include "cpc_machine.h"
 #include "cpc_asic.h"
+#ifdef CPU_DEBUGGER
+#include "z80_debugger.h"
+#endif
 
 #define BANK            (0x4000)
-#define PORT_B          (0x1E | 0x40)                                               // An Amstrad, at 50Hz. No printer is ready, and the tape is silent.
+#define PORT_B          (0x1E | 0x40)                                               // An Amstrad, at 50Hz. No printer is ready
 #define KEYS_REGISTER   (14)                                                        // Of the sound chip, whose port is the keyboard
 #define AMSDOS          (7)
 
@@ -72,7 +75,7 @@ static uint8_t _ReadSoundChip(void) {
 static uint8_t _ReadPIO(int reg) {
     switch (reg) {
         case 0:     return (cpc.ports & 0x10) ? _ReadSoundChip() : cpc.portA;
-        case 1:     CPCCatchUp();return PORT_B | (pic.vsync > 0 ? 1 : 0);
+        case 1:     CPCCatchUp();return PORT_B | (TAPRead(now + z80.elapsed) ? 0x80 : 0) | (pic.vsync > 0 ? 1 : 0);
         case 2:     return cpc.portC;
         default:    return 0xFF;
     }
@@ -90,6 +93,7 @@ static void _WritePIO(int reg,uint8_t d) {
             break;
     }
     _SoundChip();
+    TAPWrite((cpc.portC & 0x10) != 0,(cpc.portC & 0x20) != 0,now + z80.elapsed);
 }
 
 // *******************************************************************************************
@@ -193,7 +197,7 @@ uint8_t KEEPINRAM(CPCAcknowledge)(void) {
  * @param[in]  draw  Show it
  */
 void KEEPINRAM(CPCRunFrame)(bool draw) {
-    KEYUpdate();DSKUpdate();
+    KEYUpdate();DSKUpdate();TAPUpdate();
     PICStartFrame(draw);
     while (!PICIsFrameDone()) {
         z80.elapsed = 0;
@@ -254,7 +258,7 @@ void CPCReset(void) {
     pen = 0;
     cpc.portA = cpc.portC = 0;cpc.ports = 0x9B;cpc.ayRegister = 0;
     AYReset(&cpc.ay);AUDReset(now);
-    DSKReset();
+    DSKReset();TAPReset();
     Z80Reset();
     VIDRedraw();
 }
@@ -264,4 +268,22 @@ void CPCSetROMs(const ROMFILE *files) {
     if (roms[ROM_PLUS].data != NULL) CRTSetUsual(roms[ROM_PLUS].data,roms[ROM_PLUS].size);
 }
 
-bool CPCInitialise(void) { return MEMInitialise() && PICInitialise() && ASICInitialise() && VIDInitialise(); }
+#ifdef CPU_DEBUGGER
+static void _DebugInfo(int line,char *buffer) {
+    if (line == 0) sprintf(buffer,"RM %02X",cpcMemory.roms & 0x1F);
+    if (line == 1) sprintf(buffer,"BK %d",cpcMemory.banks);
+    if (line == 2) sprintf(buffer,"UP %02X",cpcMemory.upper);
+}
+static uint8_t _DebugPage(int page,uint16_t offset) { return cpcMemory.ram[(page * BANK + offset) & (CPC_RAM - 1)]; }
+#endif
+
+bool CPCHasTape(void) { return cpc.model != MODEL_GX4000; }
+bool CPCHasDisk(void) { return MODEL_NOW.hasDisk && (MODEL_NOW.isPlus || roms[ROM_AMSDOS].data != NULL); }
+
+bool CPCInitialise(void) {
+    #ifdef CPU_DEBUGGER
+    DBGSetMachine(MEMPeek,_DebugInfo,CPCReset);
+    DBGSetPages(_DebugPage,CPC_RAM / BANK,0);
+    #endif
+    return MEMInitialise() && PICInitialise() && ASICInitialise() && VIDInitialise();
+}

@@ -453,7 +453,7 @@ def Main():
   joy <1 or 2> <moves> ...      move a joystick : up down left right fire, one after another. Those
                                 joined with + go together (left+fire)
   sound                         what was played in the last 10ms
-  disk [a | b | cart] [name | -]   what is in the drives, or change it (- for nothing)
+  disk [a | b | cart | tape] [name | -]   what is in the drives, or change it (- for nothing)
   pause / resume                stop and start it
   run <frames>                  run that many frames, then pause
   profile [core] [lines]        where the board's time goes, by function or line, over 2 seconds
@@ -562,7 +562,7 @@ def Run(link,words,args):
               (", about {0:.0f}Hz".format(48000 * (len(ups) - 1) / (ups[-1] - ups[0])) if len(ups) > 1 else ""))
     elif command == "disk":
         Need(words,0,2,"disk [a | b | cart] [name | -]")
-        places = { "a":0,"b":1,"cart":2 }
+        places = { "a":0,"b":1,"cart":2,"tape":3 }
         if words and words[0].lower() not in places: raise ControlError("They are " + " ".join(places))
         for drive in [ words[0].lower() ] if words else places:
             name = link.Command("DISK",str(places[drive]),*[ Name(w) for w in words[1:] ],timeout = 60)

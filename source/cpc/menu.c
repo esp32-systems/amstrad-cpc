@@ -75,7 +75,8 @@ static uint8_t keyQueue[KEYS];                                                  
 static uint32_t keysIn = 0,keysOut = 0;
 static bool browsing = false;                                                       // Choosing a file
 #define CARTRIDGE       (CPC_DRIVES)
-static int browsingFor = 0;                                                         // This drive, or CARTRIDGE
+#define TAPE            (CPC_DRIVES + 1)
+static int browsingFor = 0;                                                         // This drive, CARTRIDGE or TAPE
 static ENTRY *entries = NULL;                                                       // What is in the directory
 static int entryCount,entry,top;                                                    // How many, the one chosen, the first shown
 static char directory[FS_MAXFILENAMESIZE+1] = "";                                   // Where it is looking
@@ -128,6 +129,18 @@ static void _Browse(int what);
 static void _BrowseA(void) { _Browse(0); }
 static void _BrowseB(void) { _Browse(1); }
 static void _BrowseCartridge(void) { _Browse(CARTRIDGE); }
+static void _BrowseTape(void) { _Browse(TAPE); }
+
+static void _Tape(char *buffer,int size) { snprintf(buffer,size,"%s",TAPWhere()[0] ? _Last(TAPWhere()) : "Empty"); }
+static void _TapeAt(char *buffer,int size) { snprintf(buffer,size,"It is at %d%%",TAPPercent()); }
+static void _RewindTape(void) { TAPRewind(); }
+static void _FastTape(char *buffer,int size) { snprintf(buffer,size,"%s",TAPIsFast() ? "Fast" : "Normal"); }
+static void _ChangeFastTape(int direction) { TAPSetFast(!TAPIsFast()); }
+static void _StartTape(void) {
+    if (TAPWhere()[0] == '\0') { _Say("There is no tape");return; }
+    if (!CPCHasTape()) { _Say("A GX4000 has no tapes");return; }
+    _Close();INPStartTape();
+}
 static void _Model(char *buffer,int size) { snprintf(buffer,size,"%s",CPCModelName(CPCGetModel())); }
 
 /**
@@ -153,6 +166,11 @@ static const ITEM items[] = {
     { "Cartridge (Plus)",_Cartridge,NULL,_BrowseCartridge },
     { "Restart, and start drive A",NULL,NULL,_StartDisk },
     { NULL,NULL,NULL,NULL },
+    { "Tape",_Tape,NULL,_BrowseTape },
+    { "Rewind the tape",_TapeAt,NULL,_RewindTape },
+    { "Tapes load",_FastTape,_ChangeFastTape,NULL },
+    { "Restart, and start the tape",NULL,NULL,_StartTape },
+    { NULL,NULL,NULL,NULL },
     { "Speed",_Speed,_ChangeSpeed,NULL },
     { "Volume",_Volume,_ChangeVolume,NULL },
     { NULL,NULL,NULL,NULL },
@@ -168,9 +186,10 @@ static const ITEM items[] = {
 // *******************************************************************************************
 
 //
-//      It lists the directories and the disks or cartridges, and "(none)". The Amstrad isn't reset.
+//      It lists the directories and the disks or cartridges, "(none)", and for all but a cartridge, a new one. The Amstrad isn't reset.
 //
 #define NOTHING_IN      "(none)"
+#define NEW_ONE         "(make an empty one here)"
 
 static int _Compare(const void *a,const void *b) {
     const ENTRY *ea = a,*eb = b;
@@ -180,6 +199,7 @@ static int _Compare(const void *a,const void *b) {
 
 static bool _IsWanted(const char *name) {
     const char *type = strrchr(name,'.');
+    if (type != NULL && browsingFor == TAPE) return strcasecmp(type,".cdt") == 0 || strcasecmp(type,".tzx") == 0;
     return type != NULL && strcasecmp(type,(browsingFor == CARTRIDGE) ? ".cpr" : ".dsk") == 0;
 }
 
@@ -191,6 +211,7 @@ static void _AddEntry(const char *name,bool isDirectory) {
 static void _ReadDirectory(void) {
     entryCount = entry = top = 0;
     _AddEntry(NOTHING_IN,false);
+    if (browsingFor != CARTRIDGE) _AddEntry(NEW_ONE,false);
     if (strcmp(directory,"/") != 0) _AddEntry("..",true);
     int first = entryCount;
     int32_t h = FSOpenDirectory(directory);
@@ -209,13 +230,29 @@ static void _Browse(int what) {
     if (!STGIsAvailable()) { _Say("There is no storage");return; }
     if (entries == NULL) entries = malloc(sizeof(ENTRY) * MAX_ENTRIES);
     if (entries == NULL) { _Say("There is no memory for it");return; }
-    const char *last = (what == CARTRIDGE) ? CRTWhere() : DSKWhere(what);
+    const char *last = (what == CARTRIDGE) ? CRTWhere() : (what == TAPE) ? TAPWhere() : DSKWhere(what);
     if (last[0] == '\0') last = DSKWhere(0);
     snprintf(directory,sizeof(directory),"%s",(last[0] == '/') ? last : "/");       // It starts where the last one is.
     char *slash = strrchr(directory,'/');
     slash[(slash == directory) ? 1 : 0] = '\0';
     browsing = true;browsingFor = what;
     _ReadDirectory();
+}
+
+/**
+ * @brief      Make an empty disk or tape in this directory. Its name is new.dsk, or new2.dsk and so on if that is there.
+ */
+static bool _Create(char *name) {
+    FSOBJECTINFO info;
+    for (int n = 1;n < 100;n++) {
+        char number[4] = "";
+        if (n > 1) snprintf(number,sizeof(number),"%d",n);
+        const int length = snprintf(name,FS_MAXFILENAMESIZE+1,"%s/new%s%s",directory[1] ? directory : "",number,(browsingFor == TAPE) ? ".cdt" : ".dsk");
+        if (length > FS_MAXFILENAMESIZE) return false;
+        if (FSStatus(name,&info) == 0) continue;
+        return (browsingFor == TAPE) ? TAPCreate(name) : DSKCreate(name);
+    }
+    return false;
 }
 
 /**
@@ -237,7 +274,8 @@ static void _ChooseEntry(void) {
     strcat(name,e->name);
     if (e->isDirectory) { strcpy(directory,name);_ReadDirectory();return; }         // Into one
     if (strcmp(e->name,NOTHING_IN) == 0) name[0] = '\0';
-    if (!((browsingFor == CARTRIDGE) ? CRTInsert(name) : DSKInsert(browsingFor,name))) { _Say("It can't be used");return; }
+    if (strcmp(e->name,NEW_ONE) == 0 && !_Create(name)) { _Say("It can't be made");return; }
+    if (!((browsingFor == CARTRIDGE) ? CRTInsert(name) : (browsingFor == TAPE) ? TAPInsert(name) : DSKInsert(browsingFor,name))) { _Say("It can't be used");return; }
     settingsChanged = true;browsing = false;
 }
 
@@ -271,7 +309,7 @@ static void _DrawCharacter(uint8_t *fb,int column,int row,uint8_t c,uint32_t ink
  * @brief      Work out what is shown, and draw it.
  */
 static void _Draw(void) {
-    static const char *titles[] = { "Drive A","Drive B","Cartridge" };
+    static const char *titles[] = { "Drive A","Drive B","Cartridge","Tape" };
     const char *title = browsing ? titles[browsingFor] : "Amstrad CPC";
     memset(text,' ',sizeof(text));
     for (int row = 0;row < ROWS;row++) text[row][COLUMNS] = '\0';

@@ -37,7 +37,7 @@
 //                                  bytes each), then the sound chip's 16
 //      RESET [<n> [<model>]]       OK <model> : turn it off and on. n is 1 to start the disk in drive A. The model is as in cpc_machine.h
 //      TYPE <text>                 Type it
-//      DISK <drive> [<name>]       OK <name> : what is in a drive (0 or 1), or put one in, or - for none. 2 is the cartridge
+//      DISK <drive> [<name>]       OK <name> : what is in a drive (0 or 1), or put one in, or - for none. 2 is the cartridge, 3 the tape
 //      PAUSE, RESUME               Stop and start the Amstrad
 //      RUN <frames>                Run that many frames, then pause
 //      SPEED [n]                   OK <n> : times real speed, 0 flat out
@@ -395,13 +395,13 @@ static void _Joystick(void) {
 static void _Disk(void) {
     char name[FS_MAXFILENAMESIZE+1];
     uint32_t drive;
-    if (!_Number(1,&drive) || drive > CPC_DRIVES) { _Error("drive",0);return; }
+    if (!_Number(1,&drive) || drive > CPC_DRIVES + 1) { _Error("drive",0);return; }
     if (argumentCount > 2) {
         if (!_Name(2,name)) { _Error("name",0);return; }
         if (strcmp(name,"-") == 0) name[0] = '\0';
-        if (!((drive == CPC_DRIVES) ? CRTInsert(name) : DSKInsert(drive,name))) { _Error("open",0);return; }
+        if (!((drive == CPC_DRIVES) ? CRTInsert(name) : (drive > CPC_DRIVES) ? TAPInsert(name) : DSKInsert(drive,name))) { _Error("open",0);return; }
     }
-    const char *is = (drive == CPC_DRIVES) ? CRTWhere() : DSKWhere(drive);
+    const char *is = (drive == CPC_DRIVES) ? CRTWhere() : (drive > CPC_DRIVES) ? TAPWhere() : DSKWhere(drive);
     _Reply("OK ");
     _AddHex((const uint8_t *)is,strlen(is));
 }

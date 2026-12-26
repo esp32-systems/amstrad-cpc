@@ -81,6 +81,39 @@ bool DSKInsert(int drive,const char *name) {
     return isIn;
 }
 
+#define NEW_TRACKS      (40)
+#define NEW_SECTORS     (9)
+#define SECTOR          (512)
+#define PART            (256)                                                       // The file's header, and each track's
+#define NEW_TRACK       (PART + NEW_SECTORS * SECTOR)
+
+/**
+ * @brief      Make an empty disk's file, formatted for data as AMSDOS's own is : 178K.
+ */
+bool DSKCreate(const char *name) {
+    static const uint8_t order[NEW_SECTORS] = { 1,6,2,7,3,8,4,9,5 };
+    uint8_t *track = malloc(NEW_TRACK);
+    int32_t h = (STGIsAvailable() && track != NULL) ? FSOpenMode((char *)name,FSMODE_CREATE | FSMODE_WRITE) : -1;
+    if (h < 0) { free(track);return false; }
+    memset(track,0,PART);
+    strcpy((char *)track,"MV - CPCEMU Disk-File\r\nDisk-Info\r\n");
+    track[0x30] = NEW_TRACKS;track[0x31] = 1;track[0x32] = NEW_TRACK & 0xFF;track[0x33] = NEW_TRACK >> 8;
+    bool ok = FSWrite(h,track,PART) == PART;
+    for (int t = 0;t < NEW_TRACKS && ok;t++) {
+        memset(track,0,PART);
+        memset(track + PART,0xE5,NEW_SECTORS * SECTOR);
+        strcpy((char *)track,"Track-Info\r\n");
+        track[0x10] = t;track[0x14] = 2;track[0x15] = NEW_SECTORS;track[0x16] = 0x4E;track[0x17] = 0xE5;
+        for (int i = 0;i < NEW_SECTORS;i++) {
+            uint8_t *s = track + 0x18 + i * 8;
+            s[0] = t;s[2] = 0xC0 + order[i];s[3] = 2;
+        }
+        ok = FSWrite(h,track,NEW_TRACK) == NEW_TRACK;
+    }
+    free(track);
+    return FSClose(h) >= 0 && ok;
+}
+
 void DSKReset(void) {
     for (int i = 0;i < CPC_DRIVES;i++) _Save(i);
     FDCReset(&cpc.fdc);

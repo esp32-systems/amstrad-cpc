@@ -12,7 +12,8 @@
 //      In the runtime, these options can be given (help.txt has them too) :
 //
 //          -model <name>       6128, 664, 464, 6128+, 464+ or gx4000
-//          -load <file>        A disk (.dsk) or a Plus's cartridge (.cpr) from the PC, and start it
+//          -load <file>        A disk (.dsk), a tape (.cdt) or a Plus's cartridge (.cpr) from the PC, and start it
+//          -tape <path>        A tape on the storage
 //          -a -b <path>        A disk on the storage, in drive A or B
 //          -cart <path>        A cartridge on the storage
 //          -speed <n>          Run at n times the speed, 1-16 ; 0 is flat out
@@ -28,12 +29,15 @@
 #include "control_module.h"
 #include "input.h"
 #include "menu.h"
+#ifdef CPU_DEBUGGER
+#include "z80_debugger.h"
+#endif
 #include <string.h>
 #include <strings.h>
 #include <stdlib.h>
 
 #define FLAT_OUT_US     (14000)
-#define MOST_LOADED     (1024 * 1024)
+#define MOST_LOADED     (4 * 1024 * 1024)
 
 static ROMFILE roms[CPC_ROMS + 1] = {                                               // In CPCROM's order. Which are needed depends on the model
     { "cpc6128.rom",0x8000,true },{ "cpc664.rom",0x8000,true },{ "cpc464.rom",0x8000,true },{ "cpcados.rom",0x4000,true },
@@ -55,11 +59,11 @@ static FILE *samples = NULL;
 static void _SaveSample(int16_t s) { if (samples != NULL) fwrite(&s,sizeof(s),1,samples); }
 
 /**
- * @brief      Load a disk or a cartridge from the PC.
+ * @brief      Load a disk, a tape or a cartridge from the PC.
  *
- * @param[out] isDisk  Which
+ * @param[out] isDisk,isTape  Which
  */
-static bool _Load(const char *file,bool *isDisk) {
+static bool _Load(const char *file,bool *isDisk,bool *isTape) {
     FILE *f = fopen(file,"rb");
     uint8_t *data = (f == NULL) ? NULL : malloc(MOST_LOADED);
     const int size = (data == NULL) ? 0 : (int)fread(data,1,MOST_LOADED,f);
@@ -67,9 +71,10 @@ static bool _Load(const char *file,bool *isDisk) {
     const char *name = strrchr(file,'/');
     char where[FS_MAXFILENAMESIZE+1];
     snprintf(where,sizeof(where),"/%s",(name == NULL) ? file : name + 1);
-    *isDisk = size < 4 || memcmp(data,"RIFF",4) != 0;
-    const bool ok = size > 0 && (*isDisk ? DSKInsertData(0,where,data,size) : CRTInsertData(where,data,size));
-    if (ok && !*isDisk && !isModelAsked) CPCSetModel(MODEL_6128PLUS);
+    *isTape = size > 7 && memcmp(data,"ZXTape!",7) == 0;
+    *isDisk = !*isTape && (size < 4 || memcmp(data,"RIFF",4) != 0);
+    const bool ok = size > 0 && (*isTape ? TAPInsertData(where,data,size) : *isDisk ? DSKInsertData(0,where,data,size) : CRTInsertData(where,data,size));
+    if (ok && !*isDisk && !*isTape && !isModelAsked) CPCSetModel(MODEL_6128PLUS);
     free(data);
     return ok;
 }
@@ -118,9 +123,12 @@ int MAINPROGRAM(void) {
     if (!AUDInitialise(SNDGetSampleFrequency())) return 1;
     SNDSetSource(AUDFill);
     INPInitialise();
+    #ifdef CPU_DEBUGGER
+    DBGSetIdle(CTLUpdate);
+    #endif
     SETSetVolume(SETGetVolume());
     SETLoad();
-    bool startsDisk = false;
+    bool startsDisk = false,startsTape = false;
     for (int i = 0;i + 1 < COMArgumentCount();i++) {
         const char *option = COMArgument(i),*value = COMArgument(i + 1);
         if (strcmp(option,"-model") == 0) _SetModel(value);
@@ -130,12 +138,13 @@ int MAINPROGRAM(void) {
         if (strcmp(option,"-dump") == 0) dump = value;
         if (strcmp(option,"-type") == 0) text = value;
         if ((strcmp(option,"-a") == 0 || strcmp(option,"-b") == 0) && !DSKInsert(option[1] - 'a',value)) LOG("%s can't be used as a disk",value);
-        if (strcmp(option,"-load") == 0) { if (!_Load(value,&startsDisk)) { LOG("%s can't be loaded",value);return 1; } }
+        if (strcmp(option,"-load") == 0) { if (!_Load(value,&startsDisk,&startsTape)) { LOG("%s can't be loaded",value);return 1; } }
+        if (strcmp(option,"-tape") == 0 && !TAPInsert(value)) LOG("%s can't be used as a tape",value);
         if (strcmp(option,"-cart") == 0 && !CRTInsert(value)) LOG("%s can't be used as a cartridge",value);
         if (strcmp(option,"-samples") == 0) { samples = fopen(value,"wb");AUDSetTap(_SaveSample); }
     }
     if (!_CheckROMs()) return 1;
-    if (startsDisk) INPStartDisk(); else INPRestart();
+    if (startsDisk) INPStartDisk(); else if (startsTape) INPStartTape(); else INPRestart();
     if (text != NULL) INPTypeWhenReady(text);
     const CPCSTATISTICS *s = CPCGetStatistics();
     while (COMAppRunning()) {
@@ -151,6 +160,7 @@ int MAINPROGRAM(void) {
         COMUpdate();
     }
 done:
+    TAPReset();
     DSKReset();                                                                     // (It saves what was written.)
     if (samples != NULL) fclose(samples);
     if (dump != NULL) { FILE *f = fopen(dump,"wb");if (f != NULL) { fwrite(cpcMemory.ram,1,CPC_RAM,f);fclose(f); } }
