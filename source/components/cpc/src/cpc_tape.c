@@ -80,7 +80,7 @@ static inline int _Word(int p) { return (p + 2 <= size) ? tape[p] | (tape[p + 1]
 static inline int _Three(int p) { return (p + 3 <= size) ? tape[p] | (tape[p + 1] << 8) | (tape[p + 2] << 16) : 0; }
 static inline int _Long(int p) { return (p + 4 <= size) ? (_Three(p) | (tape[p + 3] << 24)) & 0x7FFFFFFF : 0; }
 
-static void _Rewind(void) { memset(&t,0,sizeof(t));t.block = t.next = HEADER;moved = 0;edge = BLANK;level = false; }
+static void _Rewind(void) { memset(&t,0,sizeof(t));t.block = t.next = HEADER;moved = 0;edge = BLANK;level = false;startedAt = stoppedAt = CPCClock(); }
 
 // *******************************************************************************************
 //
@@ -435,7 +435,7 @@ void TAPUpdate(void) { if (isChanged && !isRecording && CPCClock() - changedAt >
 
 void TAPRewind(void) {
     _EndRecording();
-    _Rewind();startedAt = CPCClock();
+    _Rewind();
 }
 
 bool TAPInsertData(const char *name,const uint8_t *data,int bytes) {
