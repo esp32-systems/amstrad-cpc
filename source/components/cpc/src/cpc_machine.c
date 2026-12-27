@@ -197,6 +197,9 @@ uint8_t KEEPINRAM(CPCAcknowledge)(void) {
  * @param[in]  draw  Show it
  */
 void KEEPINRAM(CPCRunFrame)(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     KEYUpdate();DSKUpdate();TAPUpdate();
     PICStartFrame(draw);
     while (!PICIsFrameDone()) {
@@ -270,9 +273,8 @@ void CPCSetROMs(const ROMFILE *files) {
 
 #ifdef CPU_DEBUGGER
 static void _DebugInfo(int line,char *buffer) {
-    if (line == 0) sprintf(buffer,"RM %02X",cpcMemory.roms & 0x1F);
-    if (line == 1) sprintf(buffer,"BK %d",cpcMemory.banks);
-    if (line == 2) sprintf(buffer,"UP %02X",cpcMemory.upper);
+    if (line == 0) sprintf(buffer,"ROM\t%02X\tBK\t%d",cpcMemory.roms & 0x1F,cpcMemory.banks);
+    if (line == 1) sprintf(buffer,"UP\t%02X",cpcMemory.upper);
 }
 static uint8_t _DebugPage(int page,uint16_t offset) { return cpcMemory.ram[(page * BANK + offset) & (CPC_RAM - 1)]; }
 #endif

@@ -60,8 +60,16 @@ To save, type `|TAPE` and then `SAVE"name`. It goes at the end of the tape, and 
 
 ## The debugger
 
-Scroll Lock stops the machine and shows the registers and memory. F7 is a step, F8 a step over a call, F9 a breakpoint at the top line, F2 goes back to where it is, and F5 runs. Digits and A to F type an address, with Shift for the memory's. F3 shows the RAM in pages of 16K, and F4 and F6 change the page. Tab shows the screen while it is held.
+Scroll Lock stops the machine and shows the registers and memory. F7 is a step, F8 a step over a call, F9 a breakpoint at the top line, F2 goes back to where it is, and F5 runs. Digits and A to F type an address, with Shift for the memory's. F3 shows the RAM in pages of 16K, and F4 and F6 change the page. Tab shows the screen while it is held. Up and Down move the memory, a screenful at a time. Escape runs too, F1 restarts.
 
 ## The menu
 
 It chooses the model, the disks, the tape, the cartridge, the speed and the volume. The model changes at the next restart. What you choose is kept in `cpc.cfg`, which on the board is in `/cpc` on the SD card.
+
+## Controlling it from the PC
+
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+
+```
+control.py shot   save the display, as shot.png
+```
