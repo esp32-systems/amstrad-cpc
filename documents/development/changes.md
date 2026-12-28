@@ -1,6 +1,6 @@
 # Changes, newest first
 
-## Not released yet
+## 28th December 2026 : version 1.5
 
 - **On the SD card, everything is in `/amstrad-cpc`** : the ROMs in `/amstrad-cpc/system`, which were in `/roms`. It was `/cpc` for the rest. Move yours, or it won't find them.
 
