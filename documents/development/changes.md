@@ -2,7 +2,7 @@
 
 ## Not released yet
 
-- **Its directories on the SD card have the same name as the project** : `/cpc` is now `/amstrad-cpc`, and `/roms/cpc` is `/roms/amstrad-cpc`. Rename yours, or it won't find your files.
+- **On the SD card, everything is in `/amstrad-cpc`** : the ROMs in `/amstrad-cpc/system`, which were in `/roms`. It was `/cpc` for the rest. Move yours, or it won't find them.
 
 ## 28th December 2026 : version 1.4
 

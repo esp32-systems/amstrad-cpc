@@ -2,7 +2,7 @@
 
 They aren't included, as they are copyright and aren't free to publish.
 
-**Put them in `/roms/amstrad-cpc` on the SD card.** On a PC that is `roms/amstrad-cpc`, in the directory that the program is in, or `build/roms/amstrad-cpc` if you built it yourself.
+**Put them in `/amstrad-cpc/system` on the SD card.** On a PC that is `roms/amstrad-cpc`, in the directory that the program is in, or `build/roms/amstrad-cpc` if you built it yourself.
 
 Only those of the model that you choose have to be there. If a model's ROMs are missing, the menu passes over it and says which file it needs.
 
