@@ -12,13 +12,13 @@
 #
 #       python3 getroms.py <zip file or directory> [directory]
 #
-#       The second is build/roms/cpc if not given, where the PC's emulator looks as well as in
-#       /roms/cpc on its storage. "control.py roms" sends them from there to the SD card. They are
+#       The second is build/roms/amstrad-cpc if not given, where the PC's emulator looks as well as in
+#       /roms/amstrad-cpc on its storage. "control.py roms" sends them from there to the SD card. They are
 #       known by their SHA-256. Any that aren't there are listed. See documents/roms.md.
 #
 import hashlib,os,sys,zipfile
 
-TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/cpc")
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/amstrad-cpc")
 MOST = 262144                                                                   # Bigger files aren't looked at
 ROMS = {                                                                        # Their SHA-256s
     "31c3668c67bea027dab698ece233c9434d9324f9ba7dac84db58f400b6689562":"cpc6128.rom",

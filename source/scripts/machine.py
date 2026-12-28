@@ -19,7 +19,7 @@ from control import *
 
 NAME = "the Amstrad"
 GREETING = "CPCCONTROL"
-ROMS = "cpc"
+ROMS = "amstrad-cpc"
 HAS = "sound network profile regs load type joy"
 FRAME_RATE = 2000000 / (312 * 128)   # 50.08 frames a second
 REGISTERS = [ "AF","BC","DE","HL","IX","IY","SP","PC","AF'","BC'","DE'","HL'","I","R","IM" ]

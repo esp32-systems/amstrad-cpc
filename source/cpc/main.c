@@ -97,7 +97,7 @@ static bool _CheckROMs(void) {
     missing = CPCMissingROMs(CPCGetModel());
     for (int i = 0;i < CPC_ROMS;i++) if (strstr(missing,roms[i].name) != NULL) roms[i].isOptional = false;
     CTLSetWaiting(true);
-    if (!ROMLoad("cpc",roms,CTLUpdate)) return false;
+    if (!ROMLoad("amstrad-cpc",roms,CTLUpdate)) return false;
     CPCSetROMs(roms);
     CTLSetWaiting(false);
     return true;
@@ -118,7 +118,7 @@ int MAINPROGRAM(void) {
     SNDInitialise();
     NETInitialise();
     if (!CPCInitialise()) { LOG("Not enough memory");return 1; }
-    if (!ROMLoad("cpc",roms,CTLUpdate)) return 1;
+    if (!ROMLoad("amstrad-cpc",roms,CTLUpdate)) return 1;
     CPCSetROMs(roms);
     if (!AUDInitialise(SNDGetSampleFrequency())) return 1;
     SNDSetSource(AUDFill);

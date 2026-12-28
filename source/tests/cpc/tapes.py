@@ -9,7 +9,7 @@
 # *******************************************************************************************
 # *******************************************************************************************
 #
-#       python3 tapes.py    It needs build/roms/cpc. The tape that is recorded is changed to the other kinds of
+#       python3 tapes.py    It needs build/roms/amstrad-cpc. The tape that is recorded is changed to the other kinds of
 #                           block here, by this file's own code, and each is loaded.
 #
 # *******************************************************************************************
@@ -107,7 +107,7 @@ def Loads(name,tape,*options):
     open(file,"wb").write(tape)
     return name,Run(storage,2000,"-load",file,*options)[WHERE:WHERE + 4] == b"\x7B\x2D\x7B\x2D"
 
-if not os.path.exists(os.path.join(ROMS,"cpc/cpc464.rom")): print("There are no ROMs, so nothing was checked");sys.exit(0)
+if not os.path.exists(os.path.join(ROMS,"amstrad-cpc/cpc464.rom")): print("There are no ROMs, so nothing was checked");sys.exit(0)
 
 program = "10 REM {0}\\n20 POKE &9000,123:POKE &9001,45:POKE &9002,123:POKE &9003,45\\n".format("".join(chr(65 + i % 26) for i in range(200)))
 storage = Storage(EMPTY)

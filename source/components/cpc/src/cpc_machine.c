@@ -230,7 +230,7 @@ const char *CPCMissingROMs(int model) {
     for (int i = 0;i < 2;i++) {
         if (needs[i] < 0) continue;
         const bool wasMissing = roms[needs[i]].data == NULL;
-        if (ROMTryAgain("cpc",&roms[needs[i]])) {
+        if (ROMTryAgain("amstrad-cpc",&roms[needs[i]])) {
             if (wasMissing && needs[i] == ROM_PLUS) CRTSetUsual(roms[ROM_PLUS].data,roms[ROM_PLUS].size);
             continue;
         }

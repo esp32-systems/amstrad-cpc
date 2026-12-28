@@ -28,8 +28,8 @@
 #define DIRECTORY       "/"
 #define FILE_NAME       "/cpc.cfg"
 #else
-#define DIRECTORY       "/cpc"
-#define FILE_NAME       "/cpc/cpc.cfg"                                            // The rest of the card is for other things.
+#define DIRECTORY       "/amstrad-cpc"
+#define FILE_NAME       "/amstrad-cpc/cpc.cfg"                                            // The rest of the card is for other things.
 #endif
 #define FILE_SIZE       (1024)                                                      // The most that is read
 #define USUAL_VOLUME    (70)
