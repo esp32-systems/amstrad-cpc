@@ -1,5 +1,9 @@
 # Changes, newest first
 
+## Since version 1.6
+
+- **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
+
 ## 28th December 2026 : version 1.6
 
 - **The menu's lists start in `/amstrad-cpc`**, if it is there and nothing has been chosen yet, and not at the top of the card.
