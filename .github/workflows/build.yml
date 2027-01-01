@@ -59,7 +59,7 @@ jobs:
       - name: Build
         run: CMAKE_PREFIX_PATH="$HOME/sdl" make -C source/cpc emulator
       - name: Test the parts that need no ROMs
-        run: for part in z80 upd765 ay8912; do make -C source/components/$part/test test; done
+        run: make -C source/shared/parts/ay-3-8912/test test && make -C source/shared/parts/upd765/test test && for part in z80; do make -C source/components/$part/test test; done
       - name: Put it together
         run: |
           mkdir -p out && cp build/cpc LICENSE NOTICE documents/*.md out/
