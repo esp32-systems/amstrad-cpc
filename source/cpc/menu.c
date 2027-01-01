@@ -93,7 +93,7 @@ static bool drawBox = true;                                                     
  */
 static void _StartAtHome(void) {
     FSOBJECTINFO info;
-    if (strcmp(directory,"/") == 0 && FSStatus("/amstrad-cpc",&info) >= 0 && info.isDirectory) strcpy(directory,"/amstrad-cpc");
+    if (strcmp(directory,"/") == 0 && FSStatus("/software/amstrad-cpc",&info) >= 0 && info.isDirectory) strcpy(directory,"/software/amstrad-cpc");
 }
 
 static void _Open(void);

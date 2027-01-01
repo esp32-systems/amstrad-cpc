@@ -64,7 +64,7 @@ Scroll Lock stops the machine and shows the registers and memory. F7 is a step, 
 
 ## The menu
 
-It chooses the model, the disks, the tape, the cartridge, the speed and the volume. The model changes at the next restart. What you choose is kept in `cpc.cfg`, which on the board is in `/amstrad-cpc` on the SD card.
+It chooses the model, the disks, the tape, the cartridge, the speed and the volume. The model changes at the next restart. What you choose is kept in `cpc.cfg`, which on the board is in `/software/amstrad-cpc` on the SD card.
 
 ## Controlling it from the PC
 
