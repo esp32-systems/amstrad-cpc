@@ -38,7 +38,7 @@ Letters, digits and most signs are as they are on the PC's keys. The others :
 | End | COPY |
 | Home | CLR |
 | Backspace, Delete | DEL |
-| Print Screen | The menu |
+| Ctrl-F11 | The menu |
 | Scroll Lock | The debugger |
 | Ctrl-F12 | Turbo : as fast as it will go, and back to normal |
 | Ctrl-Escape | Restart, as if it was turned off and on |
@@ -71,7 +71,7 @@ It chooses the model, the disks, the tape, the cartridge, the speed and the volu
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. In the Windows and Linux downloads it is beside the emulator, as `control.py`, and needs Python 3. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
 control.py shot   save the display, as shot.png

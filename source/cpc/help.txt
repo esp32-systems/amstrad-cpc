@@ -13,4 +13,4 @@ Options :
 
   -debug           start stopped, in the debugger
 
-Print Screen is the menu. Scroll Lock is the debugger. Ctrl-Escape restarts it.
+Ctrl-F11 is the menu. Scroll Lock is the debugger. Ctrl-Escape restarts it.
