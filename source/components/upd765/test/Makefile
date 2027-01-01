@@ -14,7 +14,7 @@ test: build/fdctest
 
 build/fdctest: fdctest.c $(wildcard ../src/*.[ch] ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../common/include -o $@ fdctest.c ../src/upd765.c
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../../shared/systems/common/include -o $@ fdctest.c ../src/upd765.c
 
 clean:
 	rm -rf build

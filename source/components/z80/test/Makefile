@@ -14,7 +14,7 @@ test: build/z80test
 
 build/z80test: z80test.c $(wildcard ../src/*.[ch] ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../common/include -o $@ z80test.c ../src/z80.c
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../../shared/systems/common/include -o $@ z80test.c ../src/z80.c
 
 #
 #       ZEXDOC, if there is a copy (ZEX is the file) : its 67 tests, as many at once as there are processors.
@@ -26,7 +26,7 @@ zex: build/zex
 
 build/zex: zex.c $(wildcard ../src/*.[ch] ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../common/include -o $@ zex.c ../src/z80.c
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../../shared/systems/common/include -o $@ zex.c ../src/z80.c
 
 clean:
 	rm -rf build
