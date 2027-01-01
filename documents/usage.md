@@ -38,6 +38,7 @@ Letters, digits and most signs are as they are on the PC's keys. The others :
 | Backspace, Delete | DEL |
 | Print Screen | The menu |
 | Scroll Lock | The debugger |
+| Ctrl-F12 | Turbo : as fast as it will go, and back to normal |
 | Ctrl-Escape | Restart, as if it was turned off and on |
 
 Gamepads are the joysticks. A and X are the fire button that most games use. B and Y are the other.
